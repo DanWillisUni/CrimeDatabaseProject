@@ -1,0 +1,60 @@
+﻿@model IEnumerable<CrimeDatabaseProject.Models.Crime>
+
+<h2>Crimes</h2>
+
+<p>
+    <a asp-action="Create" class="btn btn-success">Add New Crime</a>
+</p>
+
+<form asp-action="Index" method="get" class="form-inline mb-3">
+    <input type="text" name="searchString" value="@Context.Request.Query["searchString"]"
+           class="form-control mr-2" placeholder="Search by victim or address" />
+
+    <select name="crimeTypeId" asp-items="ViewBag.CrimeTypeId" class="form-control mr-2">
+        <option value="">All Crime Types</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Date Committed</th>
+            <th>Victim Name</th>
+            <th>Address</th>
+            <th>Crime Type</th>
+            <th>Notes Count</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var crime in Model)
+        {
+            <tr>
+                <td>@crime.DateCommitted.ToShortDateString()</td>
+                <td>@crime.VictimName</td>
+                <td>
+                    @{
+                        var parts = new List<string>
+                                {
+                                crime.AddressLine1?.Trim(),
+                                string.IsNullOrWhiteSpace(crime.AddressLine2) ? null : crime.AddressLine2.Trim(),
+                                crime.County?.Trim(),
+                                crime.Postcode?.Trim()
+                                };
+
+                        var fullAddress = string.Join(", ", parts.Where(p => !string.IsNullOrEmpty(p)));
+                    }
+                    @fullAddress
+                </td>
+
+                <td>@crime.CrimeType?.Name</td>
+                <td>@crime.Notes?.Count()</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@crime.Id">Edit</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

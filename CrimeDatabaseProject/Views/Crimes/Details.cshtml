@@ -1,0 +1,108 @@
+﻿@model CrimeDatabaseProject.Models.Crime
+
+<h2>Edit Crime Details</h2>
+
+<form asp-action="Details" method="post">
+    <!-- Validation summary at the top -->
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label asp-for="DateCommitted"></label>
+        <input asp-for="DateCommitted" class="form-control" type="date" />
+        <span asp-validation-for="DateCommitted" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="VictimName"></label>
+        <input asp-for="VictimName" class="form-control" />
+        <span asp-validation-for="VictimName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="CrimeTypeId">Crime Type</label>
+        <select asp-for="CrimeTypeId" class="form-control"
+                asp-items="@(new SelectList(ViewBag.CrimeTypes, "Id", "Name"))"></select>
+        <span asp-validation-for="CrimeTypeId" class="text-danger"></span>
+    </div>
+
+    <h4>Address</h4>
+    <div class="form-group">
+        <label asp-for="AddressLine1"></label>
+        <input asp-for="AddressLine1" class="form-control" />
+        <span asp-validation-for="AddressLine1" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="AddressLine2"></label>
+        <input asp-for="AddressLine2" class="form-control" />
+        <span asp-validation-for="AddressLine2" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="County"></label>
+        <input asp-for="County" class="form-control" />
+        <span asp-validation-for="County" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Postcode"></label>
+        <input asp-for="Postcode" class="form-control" />
+        <span asp-validation-for="Postcode" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</form>
+
+<hr />
+
+<h3>Notes</h3>
+@if (Model.Notes != null && Model.Notes.Any())
+{
+    <ul>
+        @foreach (var note in Model.Notes.OrderByDescending(n => n.DateCreated))
+        {
+            <li>
+                <strong>@note.DateCreated:</strong> @note.NoteText
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>No notes recorded for this crime.</p>
+}
+
+<h4>Add a New Note</h4>
+<form asp-action="AddNote" method="post">
+    <input type="hidden" name="crimeId" value="@Model.Id" />
+    <div class="form-group">
+        <textarea name="noteText" class="form-control"></textarea>
+    </div>
+    <button type="submit" class="btn btn-success">Add Note</button>
+</form>
+
+<h3>Audit Trail</h3>
+@if (ViewBag.Audits != null && ((List<CrimeDatabaseProject.Models.CrimeAudit>)ViewBag.Audits).Any())
+{
+    <ul>
+        @foreach (var audit in (List<CrimeDatabaseProject.Models.CrimeAudit>)ViewBag.Audits)
+        {
+            <li>
+                <strong>@audit.ChangeDate:</strong>
+                Changed <em>@audit.ChangedField</em>
+                from "<span class="text-muted">@audit.OldValue</span>"
+                to "<span class="text-success">@audit.NewValue</span>"
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>No audit records for this crime.</p>
+}
+
+@section Scripts {
+    <!-- Client-side validation scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+}

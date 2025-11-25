@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CrimeDatabaseProject.Tests/CrimeDatabaseProject.Tests.csproj" />
+  <Project Path="CrimeDatabaseProject/CrimeDatabaseProject.csproj" />
+</Solution>
